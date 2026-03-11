@@ -636,3 +636,20 @@ describe("edit tool CRLF handling", () => {
 		expect(content).toBe("\uFEFFfirst\r\nREPLACED\r\nthird\r\n");
 	});
 });
+
+describe("edit tool Chinese NFKC normalization", () => {
+	it("should match Chinese full-width and half-width digits", async () => {
+		const testFile = join(testDir, "chinese-digits.txt");
+		writeFileSync(testFile, "订单１２３：处理中\n");
+		
+		const result = await editTool.execute("test-cn-1", {
+			path: testFile,
+			oldText: "订单123：处理中",
+			newText: "订单123：已完成",
+		});
+		
+		expect(getTextOutput(result)).toContain("Successfully replaced");
+		const content = readFileSync(testFile, "utf-8");
+		expect(content).toBe("订单123：已完成\n");
+	});
+});
